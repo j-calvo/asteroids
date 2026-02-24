@@ -3,6 +3,7 @@ import pygame
 from circleshape import CircleShape
 from shot import Shot
 from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOT_SPEED, PLAYER_SHOOT_COOLDOWN_SECONDS
+from collision_utils import circle_triangle_collision
 
 class Player(CircleShape):
     def __init__(self, x, y):
@@ -18,6 +19,18 @@ class Player(CircleShape):
         b = self.position - forward * self.radius - right
         c = self.position - forward * self.radius + right
         return [a, b, c]
+    
+    def collides_with(self, other):
+        """
+        Override collision detection to use triangle collision for the player.
+        This checks if the other object (assumed to be circular) collides with this triangle.
+        """
+        if hasattr(other, 'radius'):
+            # Other object is circular (like asteroids)
+            return circle_triangle_collision(other.position, other.radius, self.triangle())
+        else:
+            # Fallback to original circular collision
+            return super().collides_with(other)
     
     def draw(self, screen):
         pygame.draw.polygon(screen, "white", self.triangle(), width=LINE_WIDTH)
