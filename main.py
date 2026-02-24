@@ -7,62 +7,125 @@ import sys
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state, log_event
 from scoremanager import ScoreManager
+from gamestate import GameState
+
+def reset_game_objects():
+    """Reset all game objects for a new game"""
+    # Clear all sprite groups
+    for group in [updatable, drawable, asteroids, shots]:
+        group.empty()
+    
+    # Create new game objects
+    asteroid_field = AsteroidField()
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    return asteroid_field, player
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}")
     print(f"Screen height: {SCREEN_HEIGHT}")
     
+    # Initialize pygame
+    pygame.init()
+    
+    # Initialize game managers
+    score_manager = ScoreManager()
+    game_state = GameState()
+    game_state.initialize_fonts()
+    
+    # Initialize sprite groups
+    global updatable, drawable, asteroids, shots
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
     shots = pygame.sprite.Group()
+    
+    # Set up containers
     Asteroid.containers = (asteroids, updatable, drawable)
     Player.containers = (updatable, drawable)
-    AsteroidField.containers = (updatable)
+    AsteroidField.containers = (updatable,)
     Shot.containers = (shots, updatable, drawable)
-    asteriod_field = AsteroidField()
-    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     
-     # Initialize pygame
-    pygame.init()
-    
-    # Initialize Score
-    score_manager = ScoreManager()
+    # Create initial game objects
+    asteroid_field, player = reset_game_objects()
     
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-    
+    pygame.display.set_caption("Asteroids")
     clock = pygame.time.Clock()
     dt = 0
     
     while True:
-        log_state()
+        # Handle events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            
+            # Handle game over input
+            if game_state.game_over:
+                result = game_state.handle_game_over_input(event)
+                if result == "restart":
+                    # Reset everything for new game
+                    score_manager.reset()
+                    game_state.reset_game()
+                    asteroid_field, player = reset_game_objects()
+                elif result == "quit":
+                    return
+        
+        # Skip game logic if game is over
+        if game_state.game_over:
+            screen.fill("black")
+            # Draw remaining game objects
+            for drawable_object in drawable:
+                drawable_object.draw(screen)
+            # Draw UI
+            score_manager.draw(screen)
+            game_state.draw_hud(screen)
+            game_state.draw_game_over(screen, score_manager.get_score())
+            pygame.display.flip()
+            dt = clock.tick(60) / 1000
+            continue
+        
+        # Normal game logic
+        log_state()
         screen.fill("black")
         updatable.update(dt)
         
+        # Check collisions
         for asteroid in asteroids:
-            if player.collides_with(asteroid):
-                log_event("player_hit")
-                print("Game Over")
-                sys.exit()
+            # Player-asteroid collision (only if player is not invincible)
+            if player.can_collide_with_asteroids() and player.collides_with(asteroid):
+                log_event("player_hit", lives_remaining=game_state.lives - 1)
+                
+                # Player loses a life
+                still_alive = game_state.lose_life()
+                
+                if still_alive:
+                    # Player still has lives - make invincible and continue
+                    player.make_invincible()
+                    print(f"Player hit! Lives remaining: {game_state.lives}")
+                else:
+                    # Game over
+                    print(f"Game Over! Final Score: {score_manager.get_score()}")
+                    # Don't exit immediately - let the game over screen show
+            
+            # Shot-asteroid collision
             for shot in shots:
                 if asteroid.collides_with(shot):
                     score_manager.add_points(asteroid.get_points())
-                    log_event(f"asteroid_shot!, current score = {score_manager.get_score()}")
+                    log_event("asteroid_shot", score=score_manager.get_score())
                     asteroid.split()
                     shot.kill()
-                    
+        
+        # Draw everything
         for drawable_object in drawable:
             drawable_object.draw(screen)
-            
+        
+        # Draw UI
         score_manager.draw(screen)
+        game_state.draw_hud(screen)
         
         pygame.display.flip()
-        dt = clock.tick(60) /1000
-        
+        dt = clock.tick(60) / 1000
 
 if __name__ == "__main__":
     main()
