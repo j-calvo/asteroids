@@ -1,7 +1,7 @@
 import pygame
 import random
 from circleshape import CircleShape
-from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS
+from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS, ASTEROID_MAX_RADIUS
 from logger import log_event
 
 class Asteroid(CircleShape):
@@ -27,3 +27,11 @@ class Asteroid(CircleShape):
         asteroid2 = Asteroid(self.position.x, self.position.y, new_radius)
         asteroid1.velocity = new_velocity * 1.2
         asteroid2.velocity = new_velocity2 * 1.2
+        
+    def get_points(self):
+        if self.radius == ASTEROID_MIN_RADIUS:
+            return 1
+        elif self.radius == ASTEROID_MAX_RADIUS:
+            return 3
+        return 2
+        
