@@ -24,3 +24,8 @@ PLAYER_INITIAL_ROTATION = 180  # Point upward
 
 # Pause menu constants
 PAUSE_MENU_OPTIONS = ["CONTINUE", "QUIT"]
+
+# Starfield settings
+STARFIELD_TYPE = "nebula"  # Options: "simple", "twinkling", "nebula"
+NUM_STARS = 200
+BACKGROUND_COLOR = (5, 5, 15)  # Very dark blue instead of pure black

@@ -4,11 +4,21 @@ from asteroidfield import AsteroidField
 from shot import Shot
 import pygame
 import sys
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, STARFIELD_TYPE, NUM_STARS, BACKGROUND_COLOR
 from logger import log_state, log_event
 from scoremanager import ScoreManager
 from gamestate import GameState
 from pausemenu import PauseMenu
+from starfield import SimpleStarfield, Starfield, NebulaStarfield
+
+def create_starfield():
+    """Create the appropriate starfield based on settings"""
+    if STARFIELD_TYPE == "simple":
+        return SimpleStarfield(NUM_STARS)
+    elif STARFIELD_TYPE == "nebula":
+        return NebulaStarfield(NUM_STARS)
+    else:  # "twinkling" or default
+        return Starfield(NUM_STARS)
 
 def reset_game_objects():
     """Reset all game objects for a new game"""
@@ -33,6 +43,7 @@ def main():
     score_manager = ScoreManager()
     game_state = GameState()
     pause_menu = PauseMenu()
+    starfield = create_starfield()  # Create starfield background
     
     # Initialize fonts
     game_state.initialize_fonts()
@@ -92,9 +103,13 @@ def main():
                         # Pause the game
                         game_state.pause_game()
         
+        # Update starfield (always, even when paused for subtle animation)
+        starfield.update(dt)
+        
         # Skip game logic if game is over
         if game_state.game_over:
-            screen.fill("black")
+            screen.fill(BACKGROUND_COLOR)
+            starfield.draw(screen)  # Draw starfield background
             # Draw remaining game objects
             for drawable_object in drawable:
                 drawable_object.draw(screen)
@@ -108,7 +123,8 @@ def main():
         
         # Handle pause state
         if game_state.paused:
-            screen.fill("black")
+            screen.fill(BACKGROUND_COLOR)
+            starfield.draw(screen)  # Draw starfield background
             # Draw game objects (frozen)
             for drawable_object in drawable:
                 drawable_object.draw(screen)
@@ -123,7 +139,8 @@ def main():
         
         # Normal game logic (only when not paused)
         log_state()
-        screen.fill("black")
+        screen.fill(BACKGROUND_COLOR)
+        starfield.draw(screen)  # Draw starfield background
         updatable.update(dt)
         
         # Check collisions
