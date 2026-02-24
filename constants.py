@@ -18,3 +18,9 @@ PLAYER_SHOOT_COOLDOWN_SECONDS = 0.3
 PLAYER_LIVES = 3
 INVINCIBILITY_DURATION = 2.0  # 2 seconds of invincibility
 BLINK_FREQUENCY = 0.1  # Blink every 0.1 seconds during invincibility
+
+# Player initial direction
+PLAYER_INITIAL_ROTATION = 180  # Point upward
+
+# Pause menu constants
+PAUSE_MENU_OPTIONS = ["CONTINUE", "QUIT"]

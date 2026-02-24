@@ -23,6 +23,18 @@ class GameState:
             self.game_over = True
         return self.lives > 0  # Return True if player still has lives
     
+    def toggle_pause(self):
+        """Toggle pause state"""
+        self.paused = not self.paused
+    
+    def pause_game(self):
+        """Pause the game"""
+        self.paused = True
+    
+    def unpause_game(self):
+        """Unpause the game"""
+        self.paused = False
+    
     def reset_game(self):
         """Reset game state for new game"""
         self.lives = PLAYER_LIVES

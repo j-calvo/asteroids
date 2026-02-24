@@ -2,13 +2,13 @@
 import pygame
 from circleshape import CircleShape
 from shot import Shot
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOT_SPEED, PLAYER_SHOOT_COOLDOWN_SECONDS, INVINCIBILITY_DURATION, BLINK_FREQUENCY
+from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOT_SPEED, PLAYER_SHOOT_COOLDOWN_SECONDS, INVINCIBILITY_DURATION, BLINK_FREQUENCY, PLAYER_INITIAL_ROTATION
 from collision_utils import circle_triangle_collision
 
 class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
-        self.rotation = 0
+        self.rotation = PLAYER_INITIAL_ROTATION
         self.shoot_cooldown = 0
         self.invincible_timer = 0
         self.blink_timer = 0

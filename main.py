@@ -8,6 +8,7 @@ from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state, log_event
 from scoremanager import ScoreManager
 from gamestate import GameState
+from pausemenu import PauseMenu
 
 def reset_game_objects():
     """Reset all game objects for a new game"""
@@ -31,7 +32,11 @@ def main():
     # Initialize game managers
     score_manager = ScoreManager()
     game_state = GameState()
+    pause_menu = PauseMenu()
+    
+    # Initialize fonts
     game_state.initialize_fonts()
+    pause_menu.initialize_fonts()
     
     # Initialize sprite groups
     global updatable, drawable, asteroids, shots
@@ -67,9 +72,25 @@ def main():
                     # Reset everything for new game
                     score_manager.reset()
                     game_state.reset_game()
+                    pause_menu.reset()
                     asteroid_field, player = reset_game_objects()
                 elif result == "quit":
                     return
+            
+            # Handle pause menu input
+            elif game_state.paused:
+                result = pause_menu.handle_input(event)
+                if result == "continue":
+                    game_state.unpause_game()
+                elif result == "quit":
+                    return
+            
+            # Handle normal game input
+            else:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        # Pause the game
+                        game_state.pause_game()
         
         # Skip game logic if game is over
         if game_state.game_over:
@@ -85,7 +106,22 @@ def main():
             dt = clock.tick(60) / 1000
             continue
         
-        # Normal game logic
+        # Handle pause state
+        if game_state.paused:
+            screen.fill("black")
+            # Draw game objects (frozen)
+            for drawable_object in drawable:
+                drawable_object.draw(screen)
+            # Draw UI
+            score_manager.draw(screen)
+            game_state.draw_hud(screen)
+            # Draw pause menu
+            pause_menu.draw(screen)
+            pygame.display.flip()
+            dt = clock.tick(60) / 1000
+            continue
+        
+        # Normal game logic (only when not paused)
         log_state()
         screen.fill("black")
         updatable.update(dt)
